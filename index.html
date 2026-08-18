@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gematria — Hebrew Numerology & Biblical Math</title>
+<style>
+  /* ── TOKENS ── */
+  :root {
+    --bg-base:     #0b1220;
+    --bg-card:     #111827;
+    --bg-elevated: #1a2540;
+    --border:      #1e3a5f;
+    --border-soft: #243b55;
+    --text:        #e2e8f0;
+    --text-muted:  #94a3b8;
+    --text-dim:    #4b6584;
+    --gold:        #f0a500;
+    --gold-soft:   #fbbf24;
+    --gold-dim:    #92400e;
+    --indigo:      #818cf8;
+    --indigo-dark: #3730a3;
+    --green:       #34d399;
+    --red:         #f87171;
+    --amber:       #fbbf24;
+    --radius:      10px;
+    --radius-lg:   16px;
+    --shadow:      0 4px 24px rgba(0,0,0,0.5);
+    --transition:  0.2s ease;
+    --font-ui:     'Segoe UI', system-ui, sans-serif;
+    --font-serif:  Georgia, 'Times New Roman', serif;
+    --font-hebrew: 'David Libre', 'Frank Ruhl Libre', 'Times New Roman', serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  #top-nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(11,18,32,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; height: 60px;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.1rem; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .nav-brand .aleph { font-size: 1.5rem; font-family: var(--font-hebrew); line-height:1; }
+  .nav-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-icon {
+    background: none; border: 1px solid var(--border-soft);
+    color: var(--text-muted); border-radius: 8px;
+    padding: 6px 12px; cursor: pointer; font-size: 0.85rem;
+    transition: var(--transition);
+  }
+  .btn-icon:hover { background: var(--bg-elevated); color: var(--text); }
+  .nav-progress { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-muted); }
+  .nav-progress-bar { width:100px; height:6px; background:var(--border); border-radius:99px; overflow:hidden; }
+  .nav-progress-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-soft)); border-radius:99px; transition:width 0.5s ease; }
+
+  /* ── MAIN LAYOUT ── */
+  #app { padding-top: 60px; max-width: 900px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+
+  /* ── DASHBOARD ── */
+  #dashboard { padding: 40px 0 32px; }
+  .dash-hero {
+    text-align: center; margin-bottom: 36px;
+  }
+  .dash-hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
+    background: linear-gradient(135deg, var(--gold) 30%, var(--indigo));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 8px;
+  }
+  .dash-hero p { color: var(--text-muted); font-size: 1.05rem; max-width: 560px; margin: 0 auto; }
+  .dash-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px; margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; text-align: center;
+  }
+  .stat-num { font-size: 2rem; font-weight: 800; color: var(--gold); }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+  .big-progress-bar {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 28px;
+  }
+  .big-progress-label { display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-muted); margin-bottom:10px; }
+  .big-bar { height: 10px; background: var(--border); border-radius:99px; overflow:hidden; }
+  .big-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--indigo)); border-radius:99px; transition:width 0.6s ease; }
+
+  /* ── MODULE GRID ── */
+  .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .module-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 24px;
+    cursor: pointer; transition: var(--transition); position: relative; overflow: hidden;
+  }
+  .module-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: var(--border); transition: var(--transition);
+  }
+  .module-card.unlocked::before { background: linear-gradient(90deg, var(--gold), var(--gold-soft)); }
+  .module-card.completed::before { background: linear-gradient(90deg, var(--green), var(--indigo)); }
+  .module-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .module-card.unlocked:hover { border-color: var(--gold-dim); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .module-card.completed:hover { border-color: var(--green); transform: translateY(-2px); }
+  .module-num { font-size: 0.75rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+  .module-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .module-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+  .module-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.75rem; font-weight: 600; border-radius: 99px;
+    padding: 3px 10px; margin-top: 14px;
+  }
+  .badge-locked { background: rgba(75,101,132,0.2); color: var(--text-dim); }
+  .badge-available { background: rgba(240,165,0,0.12); color: var(--gold); }
+  .badge-completed { background: rgba(52,211,153,0.12); color: var(--green); }
+  .module-score { font-size: 0.78rem; color: var(--indigo); margin-top: 4px; }
+
+  /* ── LESSON AREA ── */
+  #lesson-area { display: none; padding: 24px 0 60px; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 1px solid var(--border-soft);
+    color: var(--text-muted); border-radius: 8px; padding: 8px 16px;
+    cursor: pointer; font-size: 0.88rem; transition: var(--transition); margin-bottom: 24px;
+  }
+  .back-btn:hover { background: var(--bg-elevated); color: var(--text); }
+  .lesson-header { margin-bottom: 28px; }
+  .lesson-header h2 { font-size: 1.7rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+  .lesson-header p { color: var(--text-muted); }
+  .lesson-section { margin-bottom: 28px; }
+  .section-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 24px; margin-bottom: 16px;
+  }
+  .section-card h3 { font-size: 1.05rem; font-weight: 700; color: var(--gold); margin-bottom: 14px; }
+  .section-card p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.7; margin-bottom: 10px; }
+  .section-card p:last-child { margin-bottom: 0; }
+
+  /* ── FLASHCARD GRID ── */
+  .letter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; margin-top: 8px; }
+  .letter-card {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 14px 10px; text-align: center;
+    cursor: pointer; transition: var(--transition); user-select: none;
+  }
+  .letter-card:hover { border-color: var(--gold-dim); background: rgba(240,165,0,0.06); }
+  .letter-card.flipped { border-color: var(--gold); background: rgba(240,165,0,0.1); }
+  .hebrew-letter { font-size: 2rem; font-family: var(--font-hebrew); color: var(--gold); line-height: 1.2; }
+  .letter-name { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; }
+  .letter-value { font-size: 1rem; font-weight: 800; color: var(--gold-soft); margin-top: 2px; }
+  .letter-translit { font-size: 0.7rem; color: var(--indigo); margin-top: 2px; }
+
+  /* ── NUMBER SYMBOLISM ── */
+  .number-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .num-card {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 18px;
+    cursor: pointer; transition: var(--transition);
+  }
+  .num-card:hover { border-color: var(--indigo); }
+  .num-big { font-size: 2.2rem; font-weight: 900; color: var(--indigo); line-height:1; }
+  .num-meaning { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-top: 6px; }
+  .num-ref { font-size: 0.75rem; color: var(--text-dim); margin-top: 4px; cursor:pointer; color: var(--gold-soft); }
+  .num-ref:hover { text-decoration: underline; }
+
+  /* ── CALCULATOR ── */
+  .calc-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:640px){ .calc-wrapper { grid-template-columns:1fr; } }
+  .calc-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+  .calc-panel h3 { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+  .heb-keyboard { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .hk-btn {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: 7px; padding: 8px 10px; cursor: pointer;
+    font-family: var(--font-hebrew); font-size: 1.2rem; color: var(--gold);
+    transition: var(--transition); min-width: 38px; text-align: center;
+    position: relative;
+  }
+  .hk-btn:hover { background: rgba(240,165,0,0.1); border-color: var(--gold-dim); }
+  .hk-btn.sofit-key { color: var(--indigo); border-style: dashed; }
+  .hk-val { position: absolute; bottom: 1px; right: 3px; font-size: 0.48rem; color: var(--text-dim); font-family: var(--font-ui); }
+  .calc-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .calc-text-input {
+    flex: 1; background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: 8px; padding: 10px 14px; color: var(--text);
+    font-size: 1.1rem; font-family: var(--font-hebrew); direction: rtl;
+    outline: none; transition: var(--transition);
+  }
+  .calc-text-input:focus { border-color: var(--gold-dim); }
+  .calc-text-input.ltr { direction: ltr; font-family: var(--font-ui); font-size: 0.95rem; }
+  .clear-btn {
+    background: none; border: 1px solid var(--border-soft); color: var(--text-muted);
+    border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 0.82rem;
+    transition: var(--transition);
+  }
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+  .toggle-row { display:flex; align-items:center; gap: 10px; margin-bottom: 14px; font-size:0.82rem; color:var(--text-muted); }
+  .toggle { position:relative; width:38px; height:20px; }
+  .toggle input { opacity:0; width:0; height:0; }
+  .toggle-slider {
+    position:absolute; cursor:pointer; inset:0;
+    background:var(--border); border-radius:99px; transition:var(--transition);
+  }
+  .toggle-slider::before {
+    content:''; position:absolute; height:14px; width:14px; left:3px; bottom:3px;
+    background:var(--text-muted); border-radius:50%; transition:var(--transition);
+  }
+  .toggle input:checked + .toggle-slider { background: var(--indigo); }
+  .toggle input:checked + .toggle-slider::before { transform:translateX(18px); background:#fff; }
+  .result-box {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 18px; min-height: 120px;
+  }
+  .result-total { font-size: 2.5rem; font-weight: 900; color: var(--gold); line-height: 1; }
+  .result-label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .result-breakdown { font-size: 0.82rem; color: var(--text-muted); margin-top: 10px; line-height: 1.8; }
+  .result-katan { color: var(--indigo); font-size: 0.85rem; margin-top: 8px; }
+  .result-entry { display:inline-flex; align-items:center; gap:3px; margin:2px; }
+  .entry-hebrew { font-family:var(--font-hebrew); font-size:1rem; color:var(--gold); }
+  .entry-val { color:var(--text-muted); font-size:0.78rem; }
+
+  /* ── WORD PAIR ANALYSIS ── */
+  .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:500px){ .pair-grid { grid-template-columns:1fr; } }
+  .pair-card {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 18px; text-align:center;
+  }
+  .pair-heb { font-family: var(--font-hebrew); font-size: 2.2rem; color: var(--gold); direction: rtl; margin-bottom: 6px; }
+  .pair-translit { font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+  .pair-meaning { font-size: 0.82rem; color: var(--text); margin-top: 4px; }
+  .pair-sum { font-size: 1.8rem; font-weight: 900; color: var(--indigo); margin-top: 10px; }
+  .pair-equals { display:flex; align-items:center; justify-content:center; font-size: 1.4rem; color:var(--gold); font-weight:900; }
+
+  /* ── SCRIPTURE CITE BUTTON ── */
+  .cite-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(240,165,0,0.1); border: 1px solid rgba(240,165,0,0.25);
+    color: var(--gold-soft); border-radius: 99px; padding: 2px 10px;
+    font-size: 0.78rem; cursor: pointer; transition: var(--transition);
+    font-family: var(--font-ui);
+  }
+  .cite-btn:hover { background: rgba(240,165,0,0.2); }
+
+  /* ── QUIZ ── */
+  .quiz-wrapper { margin-top: 8px; }
+  .quiz-q {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
+  }
+  .quiz-q-text { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .quiz-q-num { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-card); border: 1px solid var(--border-soft);
+    border-radius: 8px; padding: 10px 14px; cursor: pointer; transition: var(--transition);
+    font-size: 0.9rem;
+  }
+  .quiz-opt:hover { border-color: var(--indigo); }
+  .quiz-opt.selected { border-color: var(--gold); background: rgba(240,165,0,0.08); }
+  .quiz-opt input[type=radio] { accent-color: var(--gold); }
+  .quiz-submit-row { text-align: center; margin-top: 20px; }
+  .btn-primary {
+    background: var(--gold); color: #0b1220; border: none;
+    border-radius: 10px; padding: 12px 28px; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; transition: var(--transition);
+  }
+  .btn-primary:hover { background: var(--gold-soft); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Quiz results */
+  .quiz-result-header { text-align:center; padding: 24px 0 16px; }
+  .quiz-score-big { font-size: 3.5rem; font-weight: 900; line-height: 1; margin-bottom: 8px; }
+  .score-pass { color: var(--green); }
+  .score-fail { color: var(--red); }
+  .quiz-result-label { font-size: 1rem; color: var(--text-muted); }
+  .quiz-breakdown { margin-top: 20px; }
+  .qb-item {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+  }
+  .qb-correct { border-left: 3px solid var(--green); }
+  .qb-wrong { border-left: 3px solid var(--red); }
+  .qb-q { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .qb-your { font-size: 0.8rem; color: var(--red); margin-bottom: 3px; }
+  .qb-correct-ans { font-size: 0.8rem; color: var(--green); margin-bottom: 6px; }
+  .qb-explain { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+  .unlock-banner {
+    background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(129,140,248,0.1));
+    border: 1px solid var(--green); border-radius: var(--radius-lg);
+    padding: 20px; text-align: center; margin-top: 20px;
+  }
+  .unlock-banner h3 { color: var(--green); margin-bottom: 6px; }
+  .unlock-banner p { color: var(--text-muted); font-size: 0.9rem; }
+
+  /* ── CASE STUDY BLOCKS ── */
+  .case-block {
+    background: var(--bg-elevated); border-left: 3px solid var(--indigo);
+    border-radius: 0 var(--radius) var(--radius) 0; padding: 18px; margin-bottom: 16px;
+  }
+  .case-block h4 { color: var(--indigo); font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; }
+  .case-block p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.7; }
+  .math-table {
+    width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.85rem;
+  }
+  .math-table th { color: var(--gold); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  .math-table td { padding: 6px 10px; border-bottom: 1px solid rgba(30,58,95,0.4); color: var(--text-muted); }
+  .math-table td.heb { font-family: var(--font-hebrew); font-size: 1.1rem; color: var(--gold); }
+  .math-table td.num { color: var(--indigo); font-weight: 700; }
+
+  /* ── METHOD CARDS ── */
+  .method-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .method-card {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .method-card h4 { color: var(--indigo); font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+  .method-card p { color: var(--text-muted); font-size: 0.8rem; line-height: 1.6; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 28px; max-width: 560px; width: 100%;
+    max-height: 80vh; overflow-y: auto; position: relative; box-shadow: var(--shadow);
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px; background: none; border: none;
+    color: var(--text-muted); cursor: pointer; font-size: 1.3rem; line-height: 1;
+    transition: var(--transition);
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-ref { font-size: 1rem; font-weight: 700; color: var(--gold); margin-bottom: 10px; }
+  .modal-trans-tabs { display:flex; gap:6px; margin-bottom: 14px; flex-wrap:wrap; }
+  .trans-tab {
+    background: none; border: 1px solid var(--border-soft); color: var(--text-muted);
+    border-radius: 6px; padding: 4px 12px; font-size: 0.8rem; cursor: pointer; transition: var(--transition);
+  }
+  .trans-tab.active { background: var(--gold); color: #0b1220; border-color: var(--gold); font-weight: 700; }
+  .modal-verse { font-size: 0.95rem; color: var(--text); line-height: 1.8; font-style: italic; background: var(--bg-elevated); border-radius: var(--radius); padding: 16px; }
+  .modal-context { font-size: 0.82rem; color: var(--text-muted); margin-top: 12px; line-height: 1.6; }
+
+  /* ── SETTINGS MODAL ── */
+  .settings-box h2 { color: var(--gold); font-size: 1.2rem; margin-bottom: 20px; }
+  .settings-row { margin-bottom: 16px; }
+  .settings-row label { font-size: 0.88rem; color: var(--text-muted); display: block; margin-bottom: 6px; }
+  .btn-danger {
+    background: none; border: 1px solid var(--red); color: var(--red);
+    border-radius: 8px; padding: 10px 20px; cursor: pointer; font-size: 0.88rem; transition: var(--transition);
+  }
+  .btn-danger:hover { background: rgba(248,113,113,0.1); }
+  .confirm-msg { font-size: 0.82rem; color: var(--text-muted); margin-top: 10px; display:none; }
+  .confirm-msg.show { display:block; }
+
+  /* ── PRACTICE AREA ── */
+  .practice-area { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-top: 8px; }
+  .practice-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .practice-input {
+    flex:1; background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 0.95rem;
+    outline: none; transition: var(--transition);
+  }
+  .practice-input:focus { border-color: var(--indigo); }
+  .btn-secondary {
+    background: none; border: 1px solid var(--indigo); color: var(--indigo);
+    border-radius: 8px; padding: 8px 16px; cursor: pointer; font-size: 0.88rem; transition: var(--transition);
+  }
+  .btn-secondary:hover { background: rgba(129,140,248,0.1); }
+  .feedback-box { padding: 14px; background: var(--bg-elevated); border-radius: var(--radius); font-size: 0.9rem; }
+  .feedback-correct { color: var(--green); }
+  .feedback-wrong { color: var(--red); }
+  .feedback-info { color: var(--text-muted); }
+
+  /* ── MISC ── */
+  .tab-bar { display:flex; gap:6px; margin-bottom:20px; flex-wrap:wrap; }
+  .tab-btn {
+    background: none; border: 1px solid var(--border-soft); color: var(--text-muted);
+    border-radius: 8px; padding: 8px 16px; cursor: pointer; font-size: 0.85rem; transition: var(--transition);
+  }
+  .tab-btn.active { background: var(--bg-elevated); border-color: var(--gold-dim); color: var(--gold); }
+  .info-pill {
+    display: inline-block; background: rgba(129,140,248,0.1); color: var(--indigo);
+    border: 1px solid rgba(129,140,248,0.2); border-radius: 99px; padding: 2px 10px;
+    font-size: 0.75rem; font-weight: 600; margin-left: 8px;
+  }
+  hr.divider { border:none; border-top:1px solid var(--border); margin:20px 0; }
+  .empty-state { text-align:center; padding:40px 20px; color:var(--text-dim); font-size:0.9rem; }
+  .note-box {
+    background: rgba(240,165,0,0.06); border: 1px solid rgba(240,165,0,0.2);
+    border-radius: var(--radius); padding: 14px 16px; font-size: 0.85rem;
+    color: var(--text-muted); margin-bottom: 16px;
+  }
+  .note-box strong { color: var(--gold); }
+  .sofit-demo { display:flex; gap: 10px; align-items:center; flex-wrap:wrap; margin-top: 10px; }
+  .sofit-demo-val {
+    background: var(--bg-elevated); border: 1px solid var(--border-soft);
+    border-radius: var(--radius); padding: 10px 14px; text-align:center; min-width:90px;
+  }
+  .sdv-label { font-size:0.7rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; }
+  .sdv-num { font-size:1.6rem; font-weight:900; color:var(--indigo); }
+  @media(max-width:640px){
+    .lesson-header h2 { font-size:1.3rem; }
+    .letter-grid { grid-template-columns: repeat(auto-fill, minmax(72px,1fr)); }
+    .result-total { font-size:2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav id="top-nav">
+  <div class="nav-brand">
+    <span class="aleph">א</span>
+    <span>Gematria</span>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-progress">
+      <span id="nav-pct">0%</span>
+      <div class="nav-progress-bar"><div class="nav-progress-fill" id="nav-fill" style="width:0%"></div></div>
+    </div>
+    <button class="btn-icon" onclick="openSettings()">⚙ Settings</button>
+  </div>
+</nav>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- DASHBOARD -->
+  <section id="dashboard">
+    <div class="dash-hero">
+      <h1>Hebrew Gematria &amp; Biblical Numerology</h1>
+      <p>A step-by-step journey through the sacred mathematics woven into Scripture.</p>
+    </div>
+    <div class="dash-stats">
+      <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-label">Modules Done</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-total">5</div><div class="stat-label">Total Modules</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-best">—</div><div class="stat-label">Best Quiz Score</div></div>
+    </div>
+    <div class="big-progress-bar">
+      <div class="big-progress-label"><span>Overall Progress</span><span id="dash-pct">0%</span></div>
+      <div class="big-bar"><div class="big-fill" id="dash-fill" style="width:0%"></div></div>
+    </div>
+    <div class="module-grid" id="module-grid"></div>
+  </section>
+
+  <!-- LESSON AREA -->
+  <section id="lesson-area">
+    <button class="back-btn" onclick="goBack()">← Back to Dashboard</button>
+    <div class="lesson-header">
+      <h2 id="lesson-title"></h2>
+      <p id="lesson-subtitle"></p>
+    </div>
+    <div id="lesson-content"></div>
+    <div id="quiz-section" style="display:none">
+      <hr class="divider">
+      <div class="section-card">
+        <h3>📋 Module Quiz</h3>
+        <p>Answer all questions below, then submit for scoring. You need 80% to unlock the next module.</p>
+        <div class="quiz-wrapper" id="quiz-container"></div>
+        <div class="quiz-submit-row"><button class="btn-primary" id="quiz-submit-btn" onclick="submitQuiz()">Submit Quiz</button></div>
+      </div>
+      <div id="quiz-results" style="display:none"></div>
+    </div>
+  </section>
+</div>
+
+<!-- SCRIPTURE MODAL -->
+<div class="modal-overlay" id="scripture-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('scripture-modal')">✕</button>
+    <div class="modal-ref" id="modal-ref-label"></div>
+    <div class="modal-trans-tabs" id="modal-trans-tabs"></div>
+    <div class="modal-verse" id="modal-verse-text"></div>
+    <div class="modal-context" id="modal-context-text"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-box settings-box">
+    <button class="modal-close" onclick="closeModal('settings-modal')">✕</button>
+    <h2>⚙ Settings</h2>
+    <div class="settings-row">
+      <label>Reset all progress and quiz scores</label>
+      <button class="btn-danger" onclick="confirmReset()">Reset Progress</button>
+      <div class="confirm-msg" id="confirm-msg">
+        Are you sure? This will erase all progress.<br>
+        <button class="btn-danger" style="margin-top:8px" onclick="doReset()">Yes, Reset Everything</button>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="settings-row">
+      <label style="color:var(--text-muted);font-size:0.8rem;">Gematria v1.0 — All content for educational purposes. Scripture passages included for study.</label>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════════════
+
+const HEBREW_LETTERS = [
+  { heb:'א', name:'Aleph',  trans:'A / Silent', value:1   },
+  { heb:'ב', name:'Bet',    trans:'B / V',       value:2   },
+  { heb:'ג', name:'Gimel',  trans:'G',           value:3   },
+  { heb:'ד', name:'Dalet',  trans:'D',           value:4   },
+  { heb:'ה', name:'He',     trans:'H',           value:5   },
+  { heb:'ו', name:'Vav',    trans:'V / W / O/U', value:6   },
+  { heb:'ז', name:'Zayin',  trans:'Z',           value:7   },
+  { heb:'ח', name:'Chet',   trans:'Ch (guttural)',value:8  },
+  { heb:'ט', name:'Tet',    trans:'T',           value:9   },
+  { heb:'י', name:'Yod',    trans:'Y / I',       value:10  },
+  { heb:'כ', name:'Kaf',    trans:'K / Kh',      value:20  },
+  { heb:'ל', name:'Lamed',  trans:'L',           value:30  },
+  { heb:'מ', name:'Mem',    trans:'M',           value:40  },
+  { heb:'נ', name:'Nun',    trans:'N',           value:50  },
+  { heb:'ס', name:'Samech', trans:'S',           value:60  },
+  { heb:'ע', name:'Ayin',   trans:'Silent / Gh', value:70  },
+  { heb:'פ', name:'Pe',     trans:'P / F',       value:80  },
+  { heb:'צ', name:'Tsadi',  trans:'Ts / Tz',     value:90  },
+  { heb:'ק', name:'Qof',    trans:'Q / K',       value:100 },
+  { heb:'ר', name:'Resh',   trans:'R',           value:200 },
+  { heb:'ש', name:'Shin',   trans:'Sh / S',      value:300 },
+  { heb:'ת', name:'Tav',    trans:'T / Th',      value:400 },
+];
+
+const SOFIT_LETTERS = [
+  { heb:'ך', name:'Final Kaf',   trans:'Kh (word-final)', value:500, standard:'כ', standardVal:20  },
+  { heb:'ם', name:'Final Mem',   trans:'M (word-final)',  value:600, standard:'מ', standardVal:40  },
+  { heb:'ן', name:'Final Nun',   trans:'N (word-final)',  value:700, standard:'נ', standardVal:50  },
+  { heb:'ף', name:'Final Pe',    trans:'F/Ph (word-final)',value:800, standard:'פ', standardVal:80  },
+  { heb:'ץ', name:'Final Tsadi', trans:'Ts (word-final)', value:900, standard:'צ', standardVal:90  },
+];
+
+const ALL_LETTER_MAP = {};
+HEBREW_LETTERS.forEach(l => ALL_LETTER_MAP[l.heb] = l.value);
+SOFIT_LETTERS.forEach(l => { ALL_LETTER_MAP[l.heb] = { std: l.standardVal, sofit: l.value }; });
+
+const NUMBER_SYMBOLISM = [
+  { num:1,  meaning:'Unity, Deity, Primacy', refs:['Genesis 1:1','Deuteronomy 6:4'], context:'One God — the Shema declares "The LORD our God, the LORD is one." The number 1 represents absolute unity and the source of all creation.' },
+  { num:3,  meaning:'Divine Completeness, Trinity', refs:['Isaiah 6:3','Matthew 28:19'], context:'Three is the number of divine fullness: Father, Son, Spirit. The seraphim cry "Holy, holy, holy." Many biblical events unfold in three days.' },
+  { num:4,  meaning:'Creation, Earth, Universality', refs:['Genesis 2:10','Revelation 7:1'], context:'Four rivers of Eden, four corners of the earth, four winds, four living creatures. Represents the created physical world.' },
+  { num:6,  meaning:'Man, Incompleteness, Labor', refs:['Genesis 1:26-27','Revelation 13:18'], context:'Man was created on the sixth day. Six falls one short of seven (perfection). The number of human toil and limitation, as in 666.' },
+  { num:7,  meaning:'Perfection, Covenant, Rest', refs:['Genesis 2:2-3','Revelation 1:20'], context:'God rested on the seventh day. Seven seals, seven churches, seven lamps. The most common sacred number in Scripture — wholeness and divine completion.' },
+  { num:10, meaning:'Law, Testimony, Completeness', refs:['Exodus 20:1-17','Leviticus 27:32'], context:'The Ten Commandments. Tithe (one-tenth). Completeness in human government and law.' },
+  { num:12, meaning:'Government, Israel, The Church', refs:['Genesis 49:28','Revelation 21:14'], context:'Twelve tribes of Israel, twelve apostles, twelve gates of the New Jerusalem. The number of divine administration.' },
+  { num:14, meaning:'Deliverance, Salvation (2×7)', refs:['Matthew 1:17','Exodus 12:6'], context:'Matthew\'s genealogy is structured in 3 sets of 14 generations — David\'s name (דוד) has a Gematria value of 14. Passover lambs slain on the 14th.' },
+  { num:40, meaning:'Testing, Trial, Preparation', refs:['Deuteronomy 8:2','Matthew 4:2'], context:'Israel wandered 40 years. Moses on Sinai 40 days. Jesus fasted 40 days. The number of probation and refinement.' },
+  { num:144000, meaning:'The Sealed of Israel (12×12×1000)', refs:['Revelation 7:4','Revelation 14:1'], context:'144,000 sealed servants — 12 tribes × 12,000 each. A symbolic number representing completeness of God\'s covenant people under ultimate trial.' },
+  { num:666, meaning:'Number of the Beast, Human Failure', refs:['Revelation 13:18'], context:'A human number, falling short of 777. In Gematria, interpreted as the sum of Nero Caesar in Hebrew (נרון קסר = 666). The ultimate symbol of human pride apart from God.' },
+];
+
+const SCRIPTURE_DB = {
+  'Genesis 1:1': {
+    NASB: 'In the beginning God created the heavens and the earth.',
+    LSB:  'In the beginning God created the heavens and the earth.',
+    ESV:  'In the beginning, God created the heavens and the earth.',
+    NKJV: 'In the beginning God created the heavens and the earth.',
+    context: 'The opening verse of Torah. In Hebrew: "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ" — Bereshit bara Elohim et hashamayim ve\'et ha\'aretz. The word Elohim (God) is grammatically plural, hinting at divine complexity within unity.'
+  },
+  'Deuteronomy 6:4': {
+    NASB: 'Hear, O Israel! The LORD is our God, the LORD is one!',
+    LSB:  'Hear, O Israel! Yahweh is our God, Yahweh is one.',
+    ESV:  'Hear, O Israel: The LORD our God, the LORD is one.',
+    NKJV: 'Hear, O Israel: The LORD our God, the LORD is one!',
+    context: 'The Shema — the central declaration of Jewish faith. "שְׁמַע יִשְׂרָאֵל" (Shema Yisrael). The final letters of "Shema Yisrael" (ע) and "Echad/One" (ד) spell "עד" (Witness), emphasizing that Israel\'s confession is eternal testimony.'
+  },
+  'Isaiah 6:3': {
+    NASB: 'And one called out to another and said, "Holy, Holy, Holy, is the LORD of hosts, the whole earth is full of His glory."',
+    LSB:  'And one called out to another and said: "Holy, Holy, Holy is Yahweh of hosts, the whole earth is full of His glory."',
+    ESV:  'And one called to another and said: "Holy, holy, holy is the LORD of hosts; the whole earth is full of his glory!"',
+    NKJV: 'And one cried to another and said: "Holy, holy, holy is the LORD of hosts; the whole earth is full of His glory!"',
+    context: 'The triple repetition (the highest form of Hebrew superlative) signals absolute divine transcendence. In Gematria, this triple emphasis on the number 3 underscores its identification with divine completeness.'
+  },
+  'Matthew 28:19': {
+    NASB: 'Go therefore and make disciples of all the nations, baptizing them in the name of the Father and the Son and the Holy Spirit.',
+    LSB:  'Go therefore and make disciples of all the nations, baptizing them in the name of the Father and the Son and the Holy Spirit.',
+    ESV:  'Go therefore and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit.',
+    NKJV: 'Go therefore and make disciples of all the nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit.',
+    context: 'The Great Commission. "The name" (singular) encompasses three persons — a profound statement of Trinitarian unity encoded in a single command.'
+  },
+  'Genesis 2:2-3': {
+    NASB: 'By the seventh day God completed His work which He had done, and He rested on the seventh day from all His work which He had done. Then God blessed the seventh day and sanctified it, because in it He rested from all His work which God had created and made.',
+    LSB:  'By the seventh day God completed His work which He had done, and He rested on the seventh day from all His work which He had done. Then God blessed the seventh day and sanctified it.',
+    ESV:  'And on the seventh day God finished his work that he had done, and he rested on the seventh day from all his work that he had done. So God blessed the seventh day and made it holy.',
+    NKJV: 'And on the seventh day God ended His work which He had done, and He rested on the seventh day from all His work which He had done. Then God blessed the seventh day and sanctified it.',
+    context: 'The foundation of the Sabbath. Seven (שֶׁבַע / Sheva) shares its root with the Hebrew word for oath or covenant (שָׁבַע / Shava), embedding the idea of sacred covenant into the very fabric of time.'
+  },
+  'Genesis 2:10': {
+    NASB: 'Now a river flowed out of Eden to water the garden; and from there it divided and became four rivers.',
+    LSB:  'Now a river was going out from Eden to water the garden; and from there it divided and became four rivers.',
+    ESV:  'A river flowed out of Eden to water the garden, and there it divided and became four rivers.',
+    NKJV: 'Now a river went out of Eden to water the garden, and from there it parted and became four riverheads.',
+    context: 'The four rivers (Pishon, Gihon, Hiddekel/Tigris, and Euphrates) establish 4 as the number of earthly reach and created order. Four directions, four seasons, four winds — all stem from this foundational pattern.'
+  },
+  'Revelation 7:1': {
+    NASB: 'After this I saw four angels standing at the four corners of the earth, holding back the four winds of the earth, so that no wind would blow on the earth or on the sea or on any tree.',
+    LSB:  'After this I saw four angels standing at the four corners of the earth, holding back the four winds of the earth.',
+    ESV:  'After this I saw four angels standing at the four corners of the earth, holding back the four winds of the earth.',
+    NKJV: 'After these things I saw four angels standing at the four corners of the earth, holding the four winds of the earth.',
+    context: 'John\'s vision uses the fourfold structure to describe cosmic totality. Four corners, four angels, four winds — the number 4 frames the entire inhabited creation under divine restraint.'
+  },
+  'Revelation 1:20': {
+    NASB: 'As for the mystery of the seven stars which you saw in My right hand, and the seven golden lampstands: the seven stars are the angels of the seven churches, and the seven lampstands are the seven churches.',
+    LSB:  'As for the mystery of the seven stars that you saw in My right hand, and the seven golden lampstands: the seven stars are the angels of the seven churches, and the seven lampstands are the seven churches.',
+    ESV:  'As for the mystery of the seven stars that you saw in my right hand, and the seven golden lampstands, the seven stars are the angels of the seven churches, and the seven lampstands are the seven churches.',
+    NKJV: 'The mystery of the seven stars which you saw in My right hand, and the seven golden lampstands: The seven stars are the angels of the seven churches, and the seven lampstands which you saw are the seven churches.',
+    context: 'Revelation begins with seven churches, seven lampstands, seven stars — immediately establishing its numerological architecture. The Book of Revelation contains the number 7 over fifty times, making it the most numerically structured book in all of Scripture.'
+  },
+  'Genesis 1:26-27': {
+    NASB: 'Then God said, "Let Us make man in Our image, according to Our likeness; and let them rule over the fish of the sea and over the birds of the sky and over the cattle and over all the earth, and over every creeping thing that creeps on the earth." God created man in His own image, in the image of God He created him; male and female He created them.',
+    LSB:  'Then God said, "Let Us make man in Our image, according to Our likeness; and let them rule over the fish of the sea and over the birds of the sky and over the cattle and over all the earth." God created man in His own image, in the image of God He created him; male and female He created them.',
+    ESV:  'Then God said, "Let us make man in our image, after our likeness. And let them have dominion over the fish of the sea and over the birds of the heavens and over the livestock and over all the earth." So God created man in his own image, in the image of God he created him; male and female he created them.',
+    NKJV: 'Then God said, "Let Us make man in Our image, according to Our likeness; let them have dominion over the fish of the sea, over the birds of the air, and over the cattle, over all the earth." So God created man in His own image; in the image of God He created him; male and female He created them.',
+    context: 'Man is created on day 6. The plural "Let Us" again reflects divine complexity. Six represents man\'s domain: creative and capable, yet always one day short of the divine rest on day seven.'
+  },
+  'Revelation 13:18': {
+    NASB: 'Here is wisdom. Let him who has understanding calculate the number of the beast, for the number is that of a man; and his number is six hundred and sixty-six.',
+    LSB:  'Here is wisdom. Let him who has understanding calculate the number of the beast, for the number is that of a man; and his number is 666.',
+    ESV:  'This calls for wisdom: let the one who has understanding calculate the number of the beast, for it is the number of a man, and his number is 666.',
+    NKJV: 'Here is wisdom. Let him who has understanding calculate the number of the beast, for it is the number of a man: His number is 666.',
+    context: 'The Greek text reads hexakosioi hexekonta hex. Early Christians using Gematria identified "Nero Caesar" (נֵרוֹן קֵסָר) in Hebrew as equaling 666. The "calculation" explicitly invites Gematria interpretation.'
+  },
+  'Matthew 1:17': {
+    NASB: 'So all the generations from Abraham to David are fourteen generations; from David to the deportation to Babylon, fourteen generations; and from the deportation to Babylon to the Messiah, fourteen generations.',
+    LSB:  'So all the generations from Abraham to David are fourteen generations; from David to the deportation to Babylon, fourteen generations; and from the deportation to Babylon to the Christ, fourteen generations.',
+    ESV:  'So all the generations from Abraham to David were fourteen generations, and from David to the deportation to Babylon fourteen generations, and from the deportation to Babylon to the Christ fourteen generations.',
+    NKJV: 'So all the generations from Abraham to David are fourteen generations, from David until the captivity in Babylon are fourteen generations, and from the captivity in Babylon until the Christ are fourteen generations.',
+    context: 'Matthew intentionally structures his genealogy around 14 — the Gematria value of David\'s name (דוד = Dalet 4 + Vav 6 + Dalet 4 = 14). This signals that Jesus is the ultimate Son of David, the promised Messiah.'
+  },
+  'Exodus 20:1-17': {
+    NASB: 'Then God spoke all these words, saying, "I am the LORD your God, who brought you out of the land of Egypt, out of the house of slavery. You shall have no other gods before Me..."',
+    LSB:  'Then God spoke all these words, saying, "I am Yahweh your God, who brought you out of the land of Egypt, out of the house of slavery. You shall have no other gods before Me..."',
+    ESV:  'And God spoke all these words, saying, "I am the LORD your God, who brought you out of the land of Egypt, out of the house of slavery. You shall have no other gods before me..."',
+    NKJV: 'And God spoke all these words, saying: "I am the LORD your God, who brought you out of the land of Egypt, out of the house of bondage. You shall have no other gods before Me..."',
+    context: 'The Decalogue — Ten Words (עֲשֶׂרֶת הַדְּבָרִים, Aseret HaDibrot). Ten represents the complete structure of divine law. The Kabbalists note that the first word "Anochi" (I) and the last word of the commandments span the fullness of divine-human covenant.'
+  },
+  'Genesis 49:28': {
+    NASB: 'All these are the twelve tribes of Israel, and this is what their father said to them when he blessed them. He blessed them, every one with the blessing appropriate to him.',
+    LSB:  'All these are the twelve tribes of Israel, and this is what their father said to them when he blessed them. He blessed them, every one with the blessing appropriate to him.',
+    ESV:  'All these are the twelve tribes of Israel. This is what their father said to them as he blessed them, blessing each with the blessing suitable to him.',
+    NKJV: 'All these are the twelve tribes of Israel, and this is what their father spoke to them. And he blessed them; he blessed each one according to his own blessing.',
+    context: '12 = 3 (divine completeness) × 4 (earthly universality). The twelve tribes mirror the twelve months, twelve hours, twelve apostles. It is the number of organized community under divine governance.'
+  },
+  'Revelation 21:14': {
+    NASB: 'And the wall of the city had twelve foundation stones, and on them were the twelve names of the twelve apostles of the Lamb.',
+    LSB:  'And the wall of the city had twelve foundation stones, and on them were the twelve names of the twelve apostles of the Lamb.',
+    ESV:  'And the wall of the city had twelve foundations, and on them were the twelve names of the twelve apostles of the Lamb.',
+    NKJV: 'Now the wall of the city had twelve foundations, and on them were the names of the twelve apostles of the Lamb.',
+    context: 'The New Jerusalem continues the 12 pattern: 12 gates (12 tribes) and 12 foundations (12 apostles). The city is 12,000 stadia in each dimension and its wall is 144 (12×12) cubits — a city built entirely on divine administration.'
+  },
+  'Deuteronomy 8:2': {
+    NASB: 'You shall remember all the way which the LORD your God has led you in the wilderness these forty years, that He might humble you, testing you, to know what was in your heart, whether you would keep His commandments or not.',
+    LSB:  'And you shall remember all the way which Yahweh your God has led you in the wilderness these forty years, that He might humble you, testing you, to know what was in your heart, whether you would keep His commandments or not.',
+    ESV:  'And you shall remember the whole way that the LORD your God has led you these forty years in the wilderness, that he might humble you, testing you to know what was in your heart, whether you would keep his commandments or not.',
+    NKJV: 'And you shall remember that the LORD your God led you all the way these forty years in the wilderness, to humble you and test you, to know what was in your heart, whether you would keep His commandments or not.',
+    context: 'Forty years of wilderness testing followed forty days on Sinai. The pattern of 40 = a complete period of trial: Noah\'s rain (40 days), Elijah\'s journey (40 days), Jesus\' temptation (40 days). It is the number of transformation through ordeal.'
+  },
+  'Matthew 4:2': {
+    NASB: 'And after He had fasted forty days and forty nights, He then became hungry.',
+    LSB:  'And after He had fasted forty days and forty nights, He then became hungry.',
+    ESV:  'And after fasting forty days and forty nights, he was hungry.',
+    NKJV: 'And when He had fasted forty days and forty nights, afterward He was hungry.',
+    context: 'Jesus recapitulates Israel\'s 40-year wilderness journey in 40 days, succeeding where Israel failed. This numerological echo connects the Messiah directly to the Exodus narrative and establishes his role as the true and faithful Israel.'
+  },
+  'Revelation 7:4': {
+    NASB: 'And I heard the number of those who were sealed, one hundred and forty-four thousand sealed from every tribe of the sons of Israel.',
+    LSB:  'And I heard the number of those who were sealed: 144,000, sealed from every tribe of the sons of Israel.',
+    ESV:  'And I heard the number of the sealed, 144,000, sealed from every tribe of the sons of Israel.',
+    NKJV: 'And I heard the number of those who were sealed. One hundred and forty-four thousand of all the tribes of the children of Israel were sealed.',
+    context: '144,000 = 12 × 12 × 1,000. The number 1,000 in Hebrew thought represents an innumerable multitude or a vast, complete army. 12 tribes × 12,000 = totality of covenant Israel under maximum trial, preserved by God\'s sovereign seal.'
+  },
+  'Revelation 14:1': {
+    NASB: 'Then I looked, and behold, the Lamb was standing on Mount Zion, and with Him one hundred and forty-four thousand, having His name and the name of His Father written on their foreheads.',
+    LSB:  'Then I looked, and behold, the Lamb was standing on Mount Zion, and with Him 144,000, having His name and the name of His Father written on their foreheads.',
+    ESV:  'Then I looked, and behold, on Mount Zion stood the Lamb, and with him 144,000 who had his name and his Father\'s name written on their foreheads.',
+    NKJV: 'Then I looked, and behold, a Lamb standing on Mount Zion, and with Him one hundred and forty-four thousand, having His Father\'s name written on their foreheads.',
+    context: 'The same group appears victorious on Zion after the tribulation passage. They bear the Father\'s name — the divine Name inscribed on the covenant people. Their number (144,000) contrasts with the Beast\'s number (666), symbolizing God\'s complete, sealed community vs. human rebellion.'
+  },
+  'Leviticus 27:32': {
+    NASB: 'For every tenth part of herd or flock, whatever passes under the rod, the tenth one shall be holy to the LORD.',
+    LSB:  'For every tenth part of herd or flock, whatever passes under the rod, the tenth shall be holy to Yahweh.',
+    ESV:  'And every tithe of herds and flocks, every tenth animal of all that pass under the herdsman\'s staff, shall be holy to the LORD.',
+    NKJV: 'And concerning the tithe of the herd or the flock, of whatever passes under the rod, the tenth one shall be holy to the LORD.',
+    context: 'One-tenth (the tithe) belongs to God — the law of ten applied to agricultural economics and worship. Ten as a number of completeness means the tithe represents the whole being returned to God from the whole.'
+  },
+  'Matthew 16:9-10': {
+    NASB: '"Do you not yet understand or remember the five loaves of the five thousand, and how many baskets full you picked up? Or the seven loaves of the four thousand, and how many large baskets full you picked up?"',
+    LSB:  '"Do you not yet understand or remember the five loaves of the five thousand, and how many baskets full you picked up? Or the seven loaves of the four thousand, and how many large baskets full you picked up?"',
+    ESV:  '"Do you not yet perceive? Do you not remember the five loaves for the five thousand, and how many baskets you gathered? Or the seven loaves for the four thousand, and how many baskets you gathered?"',
+    NKJV: '"Do you not yet understand, or remember the five loaves of the five thousand and how many baskets you took up? Nor the seven loaves of the four thousand and how many large baskets you took up?"',
+    context: 'Jesus references BOTH feeding miracles in a single rebuke. The distinction is intentional: 5 loaves for 5,000 with 12 baskets leftover (Jewish completeness) and 7 loaves for 4,000 with 7 baskets leftover (Gentile completeness). The numbers encode the universal reach of the Messianic feast.'
+  },
+  'Daniel 9:24': {
+    NASB: '"Seventy weeks have been decreed for your people and your holy city, to finish the transgression, to make an end of sin, to make atonement for iniquity, to bring in everlasting righteousness, to seal up vision and prophecy and to anoint the most holy place."',
+    LSB:  '"Seventy weeks have been decreed for your people and your holy city, to finish the transgression, to make an end of sin, to make atonement for iniquity, to bring in everlasting righteousness, to seal up vision and prophecy and to anoint the Most Holy Place."',
+    ESV:  '"Seventy weeks are decreed about your people and your holy city, to finish the transgression, to put an end to sin, and to atone for iniquity, to bring in everlasting righteousness, to seal both vision and prophet, and to anoint a most holy place."',
+    NKJV: '"Seventy weeks are determined for your people and for your holy city, to finish the transgression, to make an end of sins, to make reconciliation for iniquity, to bring in everlasting righteousness, to seal up vision and prophecy, and to anoint the Most Holy."',
+    context: '70 weeks (שָׁבֻעִים, shabuim) = 70 "sevens." The word for weeks shares its root with seven (sheva), encoding seven into the very language of prophecy. 70 × 7 = 490 years — a Jubilee of Jubilees. This is the most mathematically complex prophecy in the Hebrew scriptures.'
+  },
+  'Exodus 12:6': {
+    NASB: 'You shall keep it until the fourteenth day of the same month, then the whole assembly of the congregation of Israel is to kill it at twilight.',
+    LSB:  'You shall keep it until the fourteenth day of the same month, then the whole assembly of the congregation of Israel is to slaughter it at twilight.',
+    ESV:  'and you shall keep it until the fourteenth day of this month, when the whole assembly of the congregation of Israel shall kill their lambs at twilight.',
+    NKJV: 'Now you shall keep it until the fourteenth day of the same month. Then the whole assembly of the congregation of Israel shall kill it at twilight.',
+    context: 'The Passover lamb selected on the 10th of Nisan, sacrificed on the 14th. 14 = deliverance. Jesus entered Jerusalem on the 10th and was crucified on the 14th of Nisan — deliberately fulfilling the Passover typology on the exact calendar days.'
+  },
+};
+
+// Word pair analysis data
+const WORD_PAIRS = [
+  {
+    word1: { heb:'נָחָשׁ', translit:'Nachash', meaning:'Serpent', letters:[{h:'נ',v:50},{h:'ח',v:8},{h:'שׁ',v:300}], sum:358 },
+    word2: { heb:'מָשִׁיחַ', translit:'Mashiach', meaning:'Messiah / Anointed One', letters:[{h:'מ',v:40},{h:'ש',v:300},{h:'י',v:10},{h:'ח',v:8}], sum:358 },
+    note:'Both Nachash (Serpent) and Mashiach (Messiah) equal 358. The rabbis noted this equivalence — the very agent of the curse shares its numerical identity with the promised Redeemer who would crush it (Genesis 3:15).'
+  },
+  {
+    word1: { heb:'דָּוִד', translit:'David', meaning:'Beloved', letters:[{h:'ד',v:4},{h:'ו',v:6},{h:'ד',v:4}], sum:14 },
+    word2: { heb:'אַהֲבָה', translit:'Ahavah', meaning:'Love', letters:[{h:'א',v:1},{h:'ה',v:5},{h:'ב',v:2},{h:'ה',v:5}], sum:13 },
+    note:'David (דוד) = 14. Matthew deliberately structured his genealogy around 14 generations (3×14=42) to signal Jesus as the ultimate Son of David. Love (Ahavah) = 13, which also equals Echad (אחד, "One") = 13, suggesting Love and Unity are numerically bound.'
+  },
+  {
+    word1: { heb:'אֶחָד', translit:'Echad', meaning:'One / Unity', letters:[{h:'א',v:1},{h:'ח',v:8},{h:'ד',v:4}], sum:13 },
+    word2: { heb:'אַהֲבָה', translit:'Ahavah', meaning:'Love', letters:[{h:'א',v:1},{h:'ה',v:5},{h:'ב',v:2},{h:'ה',v:5}], sum:13 },
+    note:'Echad (One) and Ahavah (Love) both equal 13. The rabbis interpreted this as: "God is One, and God is Love" — two distinct theological statements encoded in the same number, reflecting John\'s declaration "God is love" (1 John 4:8).'
+  }
+];
+
+// Quiz data per module
+const QUIZZES = {
+  1: [
+    { q:'What is the Gematria value of the Hebrew letter Aleph (א)?', opts:['1','5','10','22'], ans:0, explain:'Aleph (א) is the first letter of the Hebrew alphabet and has the standard value of 1. It represents primacy, unity, and the breath of God.' },
+    { q:'Which letter has a standard value of 300?', opts:['Shin (שׁ)','Resh (ר)','Qof (ק)','Tav (ת)'], ans:0, explain:'Shin (שׁ) = 300. It is the 21st letter and represents fire and divine power. The final three letters (Shin=300, Resh=200, Qof=100) form the century values.' },
+    { q:'What is the total Gematria of the word "Shalom" (שָׁלוֹם) — Shin(300) + Lamed(30) + Vav(6) + Mem(40)?', opts:['376','376','366','396'], ans:0, explain:'שלום = Shin(300) + Lamed(30) + Vav(6) + Mem(40) = 376. The word for "peace" carries a numerically rich value.' },
+    { q:'What is the Gematria value of Vav (ו)?', opts:['4','5','6','7'], ans:2, explain:'Vav (ו) = 6. It is the sixth letter and means "hook" or "peg." It represents connection and is also used as the Hebrew conjunction "and," linking ideas together.' },
+    { q:'Which Hebrew letter has a value of 10?', opts:['He (ה)','Zayin (ז)','Chet (ח)','Yod (י)'], ans:3, explain:'Yod (י) = 10. It is the smallest Hebrew letter — a tiny stroke — yet represents the divine hand. The name of God (יהוה, YHWH) begins with Yod.' },
+    { q:'What is the value of Lamed (ל)?', opts:['20','30','40','50'], ans:1, explain:'Lamed (ל) = 30. It is the tallest Hebrew letter and means "to learn" or "to teach." It is the 12th letter with a value of 30.' },
+    { q:'What does the word "Torah" (תּוֹרָה) calculate to: Tav(400) + Vav(6) + Resh(200) + He(5)?', opts:['601','611','521','631'], ans:1, explain:'Torah = 400+6+200+5 = 611. Interestingly, Moses spoke 611 commandments according to rabbinic tradition (with the remaining 2 of the 613 heard directly from God at Sinai).' },
+  ],
+  2: [
+    { q:'What is the Sofit (final) value of Final Mem (ם)?', opts:['400','500','600','700'], ans:2, explain:'Final Mem (ם) has a Sofit value of 600, compared to its regular form Mem (מ) which equals 40. Sofit values extend the alphabet\'s range into the hundreds.' },
+    { q:'How many Sofit letters are there in Hebrew?', opts:['3','4','5','6'], ans:2, explain:'There are exactly 5 Sofit (final form) letters: ך (Final Kaf=500), ם (Final Mem=600), ן (Final Nun=700), ף (Final Pe=800), ץ (Final Tsadi=900).' },
+    { q:'What is the Sofit value of Final Nun (ן)?', opts:['600','700','800','900'], ans:1, explain:'Final Nun (ן) = 700 in Sofit/expanded Gematria. The regular Nun (נ) = 50. These letters only appear at the end of Hebrew words.' },
+    { q:'Which Sofit letter has a value of 500?', opts:['Final Tsadi (ץ)','Final Pe (ף)','Final Kaf (ך)','Final Mem (ם)'], ans:2, explain:'Final Kaf (ך) = 500. It is the final form of Kaf (כ=20). The Sofit values run 500, 600, 700, 800, 900 for Final Kaf, Mem, Nun, Pe, and Tsadi respectively.' },
+    { q:'What is the Sofit value of Final Tsadi (ץ)?', opts:['700','800','900','1000'], ans:2, explain:'Final Tsadi (ץ) = 900. This is the highest value in the Sofit system, extending the Gematria alphabet from the standard maximum of 400 (Tav) up through 900.' },
+  ],
+  3: [
+    { q:'What does the number 7 primarily represent in Biblical numerology?', opts:['Human labor','Earthly government','Perfection and covenant','The law'], ans:2, explain:'Seven represents divine perfection and covenant. God rested on day 7, establishing the Sabbath. The Hebrew word for "seven" (שבע) shares its root with "oath/covenant" (שבע), linking rest and promise.' },
+    { q:'The Gematria value of David\'s name (דוד) is 14. Which book structures its genealogy around multiples of 14?', opts:['Luke','John','Matthew','Mark'], ans:2, explain:'Matthew 1:17 explicitly states three groups of 14 generations. This is intentional — the value 14 = David\'s name in Gematria, signaling Jesus as the ultimate Son of David throughout the genealogy.' },
+    { q:'What is the primary symbolic meaning of the number 40 in Scripture?', opts:['Completion and law','Testing and preparation','Creation and earth','Unity and deity'], ans:1, explain:'40 represents a complete period of testing and preparation: 40 days of rain (Noah), 40 years in the wilderness (Israel), 40 days on Sinai (Moses), 40 days of temptation (Jesus). It is the number of proven faithfulness.' },
+    { q:'144,000 in Revelation is a product of which numbers?', opts:['12 × 12 × 1,000','7 × 7 × 2,000','10 × 10 × 1,440','14 × 14 × 500'], ans:0, explain:'144,000 = 12 × 12 × 1,000. Twelve tribes × 12,000 each. The number 12 (divine government) squared and multiplied by 1,000 (completeness/innumerability) represents the total covenant community sealed by God.' },
+    { q:'What is the symbolic significance of the number 6?', opts:['Divine rest and perfection','Man and incompleteness','Creation and earth','Covenant and law'], ans:1, explain:'Six represents humanity and incompleteness — always one short of seven (perfection). Man was made on day 6, toils for 6 days, and the number 666 (6 tripled) amplifies human pride and rebellion without divine rest.' },
+  ],
+  4: [
+    { q:'What is "Mispar Katan" (Small Value) reduction?', opts:['Adding zeros to values','Reducing multi-digit values to a single digit by summing all digits','Using only the first letter of each word','Reversing the letter order'], ans:1, explain:'Mispar Katan (מספר קטן, "small number") reduces each letter\'s value to a single digit. So Kaf (כ=20) becomes 2, Mem (מ=40) becomes 4, etc. Words are then recalculated with these reduced values.' },
+    { q:'What is the Standard Gematria sum of Nachash (נחשׁ, Serpent)?', opts:['300','350','358','400'], ans:2, explain:'Nachash (Serpent): Nun(50) + Chet(8) + Shin(300) = 358. This equals the Gematria of Mashiach (Messiah): Mem(40)+Shin(300)+Yod(10)+Chet(8) = 358 — one of the most studied equivalences in biblical Gematria.' },
+    { q:'Which method uses values 500–900 for final forms of letters?', opts:['Mispar Katan','Standard Value','Sofit/Expanded Value','Mispar Gadol'], ans:2, explain:'The Sofit (or Expanded) Gematria assigns extended values to the five final letter forms: Final Kaf=500, Final Mem=600, Final Nun=700, Final Pe=800, Final Tsadi=900 — extending beyond the standard 400 (Tav) ceiling.' },
+    { q:'Mashiach (מָשִׁיחַ, Messiah) equals which numerical value?', opts:['314','358','400','432'], ans:1, explain:'Mashiach: Mem(40) + Shin(300) + Yod(10) + Chet(8) = 358. This equals Nachash (Serpent) = 358, which rabbis saw as prophetically significant: the Messiah would confront and overcome the power of the serpent (Gen 3:15).' },
+    { q:'What is the Gematria of David (דוד)?', opts:['10','12','14','16'], ans:2, explain:'David (דוד): Dalet(4) + Vav(6) + Dalet(4) = 14. Matthew\'s genealogy groups generations in sets of 14 specifically to encode the name David and signal Jesus as the Davidic Messiah.' },
+  ],
+  5: [
+    { q:'In Matthew 16, Jesus references two feeding miracles. What were the leftover basket counts for 5,000 and 4,000 respectively?', opts:['5 and 7','7 and 5','12 and 7','7 and 12'], ans:2, explain:'12 baskets were collected after feeding 5,000 (12 = tribes of Israel / Jewish completeness), and 7 large baskets after feeding 4,000 (7 = divine perfection / Gentile completeness). Jesus uses both to rebuke the disciples\' spiritual blindness.' },
+    { q:'Daniel\'s "70 weeks" in Daniel 9:24 are actually 70 groups of what time unit?', opts:['Months','Years','"Sevens" (7-year periods)','Days'], ans:2, explain:'The Hebrew word "shabuim" (weeks) means "sevens." So 70 weeks = 70 × 7 = 490 years. This is intentional — the very word for the time unit contains the sacred number 7, encoding Sabbatical cycles into prophetic time.' },
+    { q:'What does "666" most likely refer to in early Christian Gematria?', opts:['A future computer system','Nero Caesar\'s name in Hebrew','The Roman Empire\'s tax code','A Greek philosophical system'], ans:1, explain:'"Nero Caesar" transliterated into Hebrew (נֵרוֹן קֵסָר) sums to 666 in standard Gematria. This was the predominant early Christian interpretation. Revelation explicitly says "let him who has understanding calculate" — an invitation to apply Gematria.' },
+    { q:'Matthew 1:17 structures the genealogy in three groups of how many generations?', opts:['7','10','12','14'], ans:3, explain:'Three groups of 14 generations = 42 total (though Matthew\'s actual list has anomalies scholars note). 14 = Gematria of David (דוד = 4+6+4). The tripling of David\'s name-number signals Jesus as the culmination of the Davidic covenant.' },
+    { q:'In Revelation 7:4, 144,000 sealed servants come from how many tribes?', opts:['10','11','12','14'], ans:2, explain:'12 tribes × 12,000 each = 144,000. Though the list in Revelation 7 substitutes Manasseh for Dan, the number remains 12 — the number of covenant government. The 144,000 represent the totality of preserved covenant Israel.' },
+    { q:'The feeding of the 4,000 produced how many leftover baskets, and what does this number symbolically represent?', opts:['5 baskets — the Law','7 baskets — divine completeness','12 baskets — Israel','40 baskets — testing'], ans:1, explain:'Seven large baskets remained — the number of divine completeness and covenant rest. Many scholars see the 4,000 (Gentile setting, Decapolis region) and 7 baskets as signaling the inclusion of the Gentile nations in the Messianic feast.' },
+  ]
+};
+
+const MODULES = [
+  { id:1, title:'The Hebrew Alphabet & Standard Values', desc:'Learn all 22 core letters, their names, sounds, and Gematria values from Aleph (1) to Tav (400).' },
+  { id:2, title:'Final Letters — Sofit Values', desc:'Discover the 5 Sofit letters and how final-form values (500–900) expand Gematria calculations.' },
+  { id:3, title:'Core Biblical Number Symbolism', desc:'Explore the spiritual meaning behind key numbers woven throughout Scripture.' },
+  { id:4, title:'Advanced Gematria Methods', desc:'Master Standard, Sofit, and Mispar Katan methods. Study famous word-pair equivalences.' },
+  { id:5, title:'Textual Case Studies & Apocalyptic Math', desc:'Deep-dive into Matthew\'s genealogy, Daniel\'s weeks, the feeding miracles, and Revelation\'s numbers.' },
+];
+
+// ════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'gematria_app_progress';
+let state = {
+  currentModule: 1,
+  completedModules: [],
+  quizScores: {},
+  practiceHistory: [],
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch(e) {}
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ════════════════════════════════════════════════════════════
+//  PROGRESS UI
+// ════════════════════════════════════════════════════════════
+
+function updateProgressUI() {
+  const done = state.completedModules.length;
+  const total = MODULES.length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('nav-pct').textContent = pct + '%';
+  document.getElementById('nav-fill').style.width = pct + '%';
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('dash-pct').textContent = pct + '%';
+  document.getElementById('dash-fill').style.width = pct + '%';
+  const scores = Object.values(state.quizScores);
+  document.getElementById('stat-best').textContent = scores.length ? Math.max(...scores) + '%' : '—';
+}
+
+// ════════════════════════════════════════════════════════════
+//  MODULE GRID
+// ════════════════════════════════════════════════════════════
+
+function renderModuleGrid() {
+  const grid = document.getElementById('module-grid');
+  grid.innerHTML = '';
+  MODULES.forEach(m => {
+    const completed = state.completedModules.includes(m.id);
+    const unlocked = m.id <= state.currentModule;
+    const locked = !unlocked;
+    const card = document.createElement('div');
+    card.className = 'module-card ' + (locked ? 'locked' : completed ? 'completed' : 'unlocked');
+    const score = state.quizScores[m.id];
+    card.innerHTML = `
+      <div class="module-num">Module ${m.id} of ${MODULES.length}</div>
+      <div class="module-title">${m.title}</div>
+      <div class="module-desc">${m.desc}</div>
+      <div class="module-badge ${locked?'badge-locked':completed?'badge-completed':'badge-available'}">
+        ${locked?'🔒 Locked':completed?'✓ Completed':'▶ Start'}
+      </div>
+      ${score !== undefined ? `<div class="module-score">Quiz: ${score}%</div>` : ''}
+    `;
+    if (!locked) card.onclick = () => openModule(m.id);
+    grid.appendChild(card);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════════
+
+function openModule(id) {
+  document.getElementById('dashboard').style.display = 'none';
+  const la = document.getElementById('lesson-area');
+  la.style.display = 'block';
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('lesson-title').textContent = 'Module ' + id + ': ' + MODULES[id-1].title;
+  document.getElementById('lesson-subtitle').textContent = MODULES[id-1].desc;
+  renderLesson(id);
+  window.scrollTo(0,0);
+  // reset quiz state
+  currentQuizModule = id;
+  quizAnswers = {};
+  quizSubmitted = false;
+}
+
+function goBack() {
+  document.getElementById('lesson-area').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  renderModuleGrid();
+  updateProgressUI();
+  window.scrollTo(0,0);
+}
+
+// ════════════════════════════════════════════════════════════
+//  LESSON RENDERERS
+// ════════════════════════════════════════════════════════════
+
+function renderLesson(id) {
+  const content = document.getElementById('lesson-content');
+  content.innerHTML = '';
+  const fns = { 1:renderModule1, 2:renderModule2, 3:renderModule3, 4:renderModule4, 5:renderModule5 };
+  fns[id](content);
+  // Render quiz
+  const qs = document.getElementById('quiz-section');
+  qs.style.display = 'block';
+  renderQuiz(id);
+}
+
+// ── MODULE 1 ──
+function renderModule1(el) {
+  el.innerHTML = `
+    <div class="section-card">
+      <h3>📖 What is Gematria?</h3>
+      <p>Gematria (גימטריה) is the practice of assigning numerical values to Hebrew letters and using those values to find hidden connections between words and Scripture. Unlike numerology in other traditions, Biblical Gematria is rooted in the Hebrew language itself — a language where every letter is also a number.</p>
+      <p>In ancient Hebrew (and still in Jewish tradition today), there are no separate number symbols. The letters <em>are</em> the numbers. When you read Hebrew, you are simultaneously reading numbers. This means that every word in the Torah carries a numerical signature, and words that share the same sum share a hidden connection.</p>
+    </div>
+    <div class="section-card">
+      <h3>א–ת The 22 Core Letters — Click any card to reveal details</h3>
+      <div class="note-box"><strong>Tip:</strong> Click any letter card to flip it and see its transliteration and value. These 22 letters form the foundation of all Gematria calculations.</div>
+      <div class="letter-grid" id="letter-grid-1"></div>
+    </div>
+    <div class="section-card">
+      <h3>🔢 Value Table Reference</h3>
+      <table class="math-table">
+        <tr><th>Letter</th><th>Name</th><th>Transliteration</th><th>Value</th></tr>
+        ${HEBREW_LETTERS.map(l=>`<tr><td class="heb">${l.heb}</td><td>${l.name}</td><td>${l.trans}</td><td class="num">${l.value}</td></tr>`).join('')}
+      </table>
+    </div>
+    <div class="section-card">
+      <h3>✏️ Practice: Basic Word Calculations</h3>
+      <p>Type the value you think a word sums to, then check your answer.</p>
+      <div id="basic-practice"></div>
+    </div>
+  `;
+  // Build flashcard grid
+  const grid = el.querySelector('#letter-grid-1');
+  HEBREW_LETTERS.forEach(l => {
+    const card = document.createElement('div');
+    card.className = 'letter-card';
+    card.innerHTML = `<div class="hebrew-letter">${l.heb}</div><div class="letter-name">${l.name}</div><div class="letter-value" style="display:none">${l.value}</div><div class="letter-translit" style="display:none">${l.trans}</div>`;
+    card.onclick = function() {
+      this.classList.toggle('flipped');
+      this.querySelector('.letter-value').style.display = this.classList.contains('flipped') ? 'block' : 'none';
+      this.querySelector('.letter-translit').style.display = this.classList.contains('flipped') ? 'block' : 'none';
+    };
+    grid.appendChild(card);
+  });
+  // Build practice
+  const practiceWords = [
+    { word:'אב', display:'Av (Father): א + ב', answer:3, hint:'Aleph(1) + Bet(2)' },
+    { word:'אל', display:'El (God): א + ל', answer:31, hint:'Aleph(1) + Lamed(30)' },
+    { word:'בן', display:'Ben (Son): ב + נ', answer:52, hint:'Bet(2) + Nun(50)' },
+    { word:'יה', display:'Yah (Divine Name): י + ה', answer:15, hint:'Yod(10) + He(5)' },
+  ];
+  const pb = el.querySelector('#basic-practice');
+  practiceWords.forEach(pw => {
+    const row = document.createElement('div');
+    row.style.marginBottom = '12px';
+    row.innerHTML = `<div style="font-size:0.9rem;color:var(--text);margin-bottom:6px;"><span style="font-family:var(--font-hebrew);font-size:1.2rem;color:var(--gold)">${pw.word}</span>  ${pw.display}</div>`;
+    const inputRow = document.createElement('div');
+    inputRow.className = 'practice-input-row';
+    const input = document.createElement('input');
+    input.className = 'practice-input'; input.type = 'number'; input.placeholder = 'Enter sum…';
+    const btn = document.createElement('button'); btn.className = 'btn-secondary'; btn.textContent = 'Check';
+    const fb = document.createElement('div'); fb.className = 'feedback-box'; fb.style.display = 'none';
+    btn.onclick = () => {
+      const val = parseInt(input.value);
+      fb.style.display = 'block';
+      if (val === pw.answer) {
+        fb.className = 'feedback-box feedback-correct';
+        fb.textContent = `✓ Correct! ${pw.hint} = ${pw.answer}`;
+      } else {
+        fb.className = 'feedback-box feedback-wrong';
+        fb.textContent = `✗ Not quite. ${pw.hint} = ${pw.answer}`;
+      }
+    };
+    inputRow.appendChild(input); inputRow.appendChild(btn);
+    row.appendChild(inputRow); row.appendChild(fb);
+    pb.appendChild(row);
+  });
+}
+
+// ── MODULE 2 ──
+function renderModule2(el) {
+  el.innerHTML = `
+    <div class="section-card">
+      <h3>📜 Why Do Final Letters Have Different Values?</h3>
+      <p>In Hebrew, five letters have a different written form when they appear at the end of a word. These are called <em>Sofit</em> (סוֹפִית, meaning "final") letters. In the <strong>expanded Gematria system</strong>, these final forms receive unique values from 500–900, extending the numerical alphabet beyond the standard ceiling of 400 (Tav).</p>
+      <p>Not all Gematria traditions use Sofit values — the Standard system treats final forms as equal to their standard counterparts. Knowing when and how each tradition applies these values is key to interpreting rabbinic and mystical texts.</p>
+    </div>
+    <div class="section-card">
+      <h3>ך ם ן ף ץ — The Five Final Letters</h3>
+      <div class="letter-grid" id="sofit-grid"></div>
+    </div>
+    <div class="section-card">
+      <h3>🔄 Toggle Demo: Standard vs. Sofit Values</h3>
+      <p>The word <strong>Shalom</strong> (שָׁלוֹם) ends with Final Mem (ם). Toggle below to see how its value changes:</p>
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="sofit-toggle" onchange="updateSofitDemo()"><span class="toggle-slider"></span></label>
+        <span>Use Sofit values</span>
+      </div>
+      <div class="sofit-demo">
+        <div class="sofit-demo-val"><div class="sdv-label">שׁ Shin</div><div class="sdv-num">300</div></div>
+        <div class="sofit-demo-val"><div class="sdv-label">ל Lamed</div><div class="sdv-num">30</div></div>
+        <div class="sofit-demo-val"><div class="sdv-label">ו Vav</div><div class="sdv-num">6</div></div>
+        <div class="sofit-demo-val"><div id="mem-label" class="sdv-label">ם Final Mem</div><div id="mem-val" class="sdv-num">40</div></div>
+        <div style="align-self:center;color:var(--text-dim)">=</div>
+        <div class="sofit-demo-val" style="border-color:var(--gold)"><div class="sdv-label">Total</div><div id="sofit-total" class="sdv-num" style="color:var(--gold)">376</div></div>
+      </div>
+      <div id="sofit-note" style="margin-top:10px;font-size:0.82rem;color:var(--text-muted)">Using Standard value: Final Mem (ם) = 40</div>
+    </div>
+    <div class="section-card">
+      <h3>📊 Sofit Value Reference</h3>
+      <table class="math-table">
+        <tr><th>Final Letter</th><th>Name</th><th>Standard Equiv.</th><th>Standard Value</th><th>Sofit Value</th></tr>
+        ${SOFIT_LETTERS.map(l=>`<tr><td class="heb">${l.heb}</td><td>${l.name}</td><td class="heb">${l.standard}</td><td class="num">${l.standardVal}</td><td class="num" style="color:var(--indigo)">${l.value}</td></tr>`).join('')}
+      </table>
+    </div>
+  `;
+  const grid = el.querySelector('#sofit-grid');
+  SOFIT_LETTERS.forEach(l => {
+    const card = document.createElement('div');
+    card.className = 'letter-card';
+    card.style.cssText = 'border-style:dashed; border-color:rgba(129,140,248,0.3)';
+    card.innerHTML = `<div class="hebrew-letter" style="color:var(--indigo)">${l.heb}</div><div class="letter-name">${l.name}</div><div class="letter-value" style="display:none;color:var(--indigo)">${l.value}</div><div class="letter-translit" style="display:none">${l.trans}</div>`;
+    card.onclick = function() {
+      this.classList.toggle('flipped');
+      this.querySelector('.letter-value').style.display = this.classList.contains('flipped') ? 'block' : 'none';
+      this.querySelector('.letter-translit').style.display = this.classList.contains('flipped') ? 'block' : 'none';
+    };
+    grid.appendChild(card);
+  });
+}
+
+window.updateSofitDemo = function() {
+  const useSofit = document.getElementById('sofit-toggle').checked;
+  const memVal = useSofit ? 600 : 40;
+  const total = 300 + 30 + 6 + memVal;
+  document.getElementById('mem-val').textContent = memVal;
+  document.getElementById('mem-label').textContent = 'ם Final Mem';
+  document.getElementById('sofit-total').textContent = total;
+  document.getElementById('sofit-note').textContent = useSofit
+    ? 'Using Sofit value: Final Mem (ם) = 600 — total jumps to 936!'
+    : 'Using Standard value: Final Mem (ם) = 40';
+};
+
+// ── MODULE 3 ──
+function renderModule3(el) {
+  el.innerHTML = `
+    <div class="section-card">
+      <h3>🔢 Numbers as Theological Language</h3>
+      <p>In the ancient Near East — and especially in Hebrew Scripture — numbers are never merely quantitative. They carry qualitative, symbolic weight. The biblical authors chose their numbers deliberately, embedding theological meaning into narrative structure, genealogies, temple dimensions, and prophetic visions.</p>
+      <p>Understanding these symbolic values is essential for deep Gematria interpretation and for reading apocalyptic literature like Daniel and Revelation.</p>
+    </div>
+    <div class="section-card">
+      <h3>Click any number to explore its biblical significance</h3>
+      <div class="number-grid" id="number-grid"></div>
+    </div>
+    <div id="num-detail" style="display:none"></div>
+  `;
+  const grid = el.querySelector('#number-grid');
+  NUMBER_SYMBOLISM.forEach(n => {
+    const card = document.createElement('div');
+    card.className = 'num-card';
+    card.innerHTML = `
+      <div class="num-big">${n.num.toLocaleString()}</div>
+      <div class="num-meaning">${n.meaning}</div>
+      <div class="num-ref">${n.refs[0]} ↗</div>
+    `;
+    card.onclick = () => showNumDetail(n, el.querySelector('#num-detail'));
+    grid.appendChild(card);
+  });
+}
+
+function showNumDetail(n, container) {
+  container.style.display = 'block';
+  container.className = 'section-card';
+  container.innerHTML = `
+    <h3 style="display:flex;align-items:center;gap:10px"><span style="font-size:2rem;color:var(--indigo)">${n.num.toLocaleString()}</span> — ${n.meaning}</h3>
+    <p>${n.context}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      ${n.refs.map(r=>`<button class="cite-btn" onclick="openScripture('${r}')">📖 ${r}</button>`).join('')}
+    </div>
+  `;
+  container.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ── MODULE 4 ──
+function renderModule4(el) {
+  el.innerHTML = `
+    <div class="section-card">
+      <h3>🛠 Three Core Gematria Methods</h3>
+      <div class="method-grid">
+        <div class="method-card"><h4>Standard Value (Mispar Hechrachi)</h4><p>The foundational system: Aleph=1 through Tav=400. Each letter holds its assigned value. The most common system used in rabbinic and biblical scholarship.</p></div>
+        <div class="method-card"><h4>Sofit Value (Mispar Gadol)</h4><p>Extends Standard values by assigning 500–900 to the five final letter forms. Used in mystical and Kabbalistic texts when seeking deeper numerical connections.</p></div>
+        <div class="method-card"><h4>Mispar Katan — Small Value</h4><p>Each letter's value is reduced to a single digit. Aleph=1, Yod(10)=1, Qof(100)=1. Allows comparison across orders of magnitude and finds hidden resonances in reduced form.</p></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <h3>🔍 Mispar Katan — How to Apply It</h3>
+      <p>To calculate Mispar Katan:</p>
+      <ol style="padding-left:20px;color:var(--text-muted);font-size:0.9rem;line-height:2">
+        <li>Write out the Standard value of each letter</li>
+        <li>Reduce each value to a single digit (sum its digits repeatedly until one digit remains)</li>
+        <li>Sum the reduced values for the total Mispar Katan</li>
+      </ol>
+      <table class="math-table" style="margin-top:12px">
+        <tr><th>Letter</th><th>Name</th><th>Standard</th><th>Katan (Reduced)</th></tr>
+        ${[{h:'א',n:'Aleph',s:1,k:1},{h:'כ',n:'Kaf',s:20,k:2},{h:'מ',n:'Mem',s:40,k:4},{h:'ק',n:'Qof',s:100,k:1},{h:'ר',n:'Resh',s:200,k:2},{h:'ת',n:'Tav',s:400,k:4}].map(l=>`<tr><td class="heb">${l.h}</td><td>${l.n}</td><td class="num">${l.s}</td><td class="num" style="color:var(--green)">${l.k}</td></tr>`).join('')}
+      </table>
+    </div>
+    <div class="section-card">
+      <h3>⚡ Famous Word Pair Equivalences</h3>
+      <p>Some of the most studied discoveries in Biblical Gematria involve words with identical sums that illuminate profound theological connections.</p>
+      <div id="word-pairs-container"></div>
+    </div>
+    <div class="section-card">
+      <h3>🧮 Live Gematria Calculator</h3>
+      <div class="note-box"><strong>How to use:</strong> Click letters on the Hebrew keyboard to build a word, or type phonetically in the English field. Toggle Sofit values to see expanded calculations.</div>
+      ${buildCalculator()}
+    </div>
+  `;
+  // Word pairs
+  const container = el.querySelector('#word-pairs-container');
+  WORD_PAIRS.forEach(pair => {
+    const pairEl = document.createElement('div');
+    pairEl.style.marginBottom = '20px';
+    pairEl.innerHTML = `
+      <div class="pair-grid" style="margin-bottom:10px">
+        <div class="pair-card">
+          <div class="pair-heb">${pair.word1.heb}</div>
+          <div class="pair-translit">${pair.word1.translit}</div>
+          <div class="pair-meaning">${pair.word1.meaning}</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);margin-top:6px">${pair.word1.letters.map(l=>`${l.h}=${l.v}`).join(' + ')}</div>
+          <div class="pair-sum">${pair.word1.sum}</div>
+        </div>
+        <div class="pair-equals">=</div>
+        <div class="pair-card">
+          <div class="pair-heb">${pair.word2.heb}</div>
+          <div class="pair-translit">${pair.word2.translit}</div>
+          <div class="pair-meaning">${pair.word2.meaning}</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);margin-top:6px">${pair.word2.letters.map(l=>`${l.h}=${l.v}`).join(' + ')}</div>
+          <div class="pair-sum">${pair.word2.sum}</div>
+        </div>
+      </div>
+      <div style="font-size:0.82rem;color:var(--text-muted);background:var(--bg-elevated);border-radius:var(--radius);padding:12px;border-left:3px solid var(--gold)">${pair.note}</div>
+    `;
+    container.appendChild(pairEl);
+  });
+  initCalculator(el);
+}
+
+function buildCalculator() {
+  return `
+    <div class="calc-wrapper">
+      <div class="calc-panel">
+        <h3>Hebrew Keyboard</h3>
+        <div class="heb-keyboard" id="heb-keyboard"></div>
+        <div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:10px">
+          <span style="color:var(--gold)">■</span> Standard (1–400) &nbsp; <span style="color:var(--indigo)">■</span> Sofit (500–900)
+        </div>
+        <div class="calc-input-row">
+          <input class="calc-text-input" id="heb-input" placeholder="Word appears here…" readonly>
+          <button class="clear-btn" onclick="calcClear()">Clear</button>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle"><input type="checkbox" id="sofit-calc-toggle" onchange="recalc()"><span class="toggle-slider"></span></label>
+          <span>Use Sofit values (500–900)</span>
+        </div>
+      </div>
+      <div class="calc-panel">
+        <h3>Results</h3>
+        <div class="result-box" id="calc-result-box">
+          <div class="result-label">Standard Sum</div>
+          <div class="result-total" id="calc-total">—</div>
+          <div class="result-katan" id="calc-katan"></div>
+          <div class="result-breakdown" id="calc-breakdown"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+let calcWord = [];
+function initCalculator(el) {
+  const kb = el.querySelector('#heb-keyboard');
+  if (!kb) return;
+  HEBREW_LETTERS.forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'hk-btn';
+    btn.innerHTML = `${l.heb}<span class="hk-val">${l.value}</span>`;
+    btn.title = `${l.name} = ${l.value}`;
+    btn.onclick = () => { calcWord.push(l); recalc(); };
+    kb.appendChild(btn);
+  });
+  SOFIT_LETTERS.forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'hk-btn sofit-key';
+    btn.innerHTML = `${l.heb}<span class="hk-val">${l.value}</span>`;
+    btn.title = `${l.name} = ${l.value} (Sofit)`;
+    btn.onclick = () => { calcWord.push({...l, isSofit:true}); recalc(); };
+    kb.appendChild(btn);
+  });
+}
+
+window.recalc = function() {
+  const useSofit = document.getElementById('sofit-calc-toggle') && document.getElementById('sofit-calc-toggle').checked;
+  const input = document.getElementById('heb-input');
+  if (!input) return;
+  input.value = calcWord.map(l=>l.heb).join('');
+  if (calcWord.length === 0) {
+    document.getElementById('calc-total').textContent = '—';
+    document.getElementById('calc-katan').textContent = '';
+    document.getElementById('calc-breakdown').innerHTML = '';
+    return;
+  }
+  let sum = 0;
+  let breakdown = [];
+  calcWord.forEach(l => {
+    let v = l.value;
+    if (l.isSofit && !useSofit) { v = l.standardVal || l.value; }
+    sum += v;
+    breakdown.push(`<span class="result-entry"><span class="entry-hebrew">${l.heb}</span><span class="entry-val">(${v})</span></span>`);
+  });
+  // Mispar Katan
+  let katan = calcWord.reduce((acc, l) => {
+    let v = l.isSofit ? (l.standardVal || l.value) : l.value;
+    while (v >= 10) v = String(v).split('').reduce((a,d)=>a+parseInt(d),0);
+    return acc + v;
+  }, 0);
+  while (katan >= 10) katan = String(katan).split('').reduce((a,d)=>a+parseInt(d),0);
+  document.getElementById('calc-total').textContent = sum;
+  document.getElementById('calc-katan').textContent = `Mispar Katan: ${katan}`;
+  document.getElementById('calc-breakdown').innerHTML = breakdown.join(' + ') + ` = ${sum}`;
+};
+
+window.calcClear = function() {
+  calcWord = [];
+  recalc();
+};
+
+// ── MODULE 5 ──
+function renderModule5(el) {
+  el.innerHTML = `
+    <div class="section-card">
+      <h3>📖 Textual Case Studies</h3>
+      <p>The greatest test of any interpretive system is whether it illuminates the text without imposing on it. In this module, we examine passages where the biblical authors themselves appear to be using numerical structure intentionally — and where Gematria opens windows of meaning that purely literary readings miss.</p>
+    </div>
+
+    <div class="case-block">
+      <h4>Case 1: Matthew 1 — The 14-Generation Genealogy</h4>
+      <p>Matthew 1:17 explicitly states that his genealogy contains three groups of 14 generations. This is not historical accident — it is a numerological announcement. The name David (דוד) in Hebrew Gematria = <strong>4 + 6 + 4 = 14</strong>. Matthew is declaring: "Jesus is the Son of David, the Son of David, the Son of David" — three times, in numbers.</p>
+      <table class="math-table">
+        <tr><th>Letter</th><th>Name</th><th>Value</th></tr>
+        <tr><td class="heb">ד</td><td>Dalet</td><td class="num">4</td></tr>
+        <tr><td class="heb">ו</td><td>Vav</td><td class="num">6</td></tr>
+        <tr><td class="heb">ד</td><td>Dalet</td><td class="num">4</td></tr>
+        <tr><td></td><td><strong>David Total</strong></td><td class="num" style="color:var(--gold)">14</td></tr>
+      </table>
+      <p style="margin-top:10px">Three × 14 = 42 generations. 42 also = 6 × 7 — six weeks of seven, the full scope of human history under divine Sabbath structure, culminating in the arrival of the Messiah.</p>
+      <button class="cite-btn" style="margin-top:8px" onclick="openScripture('Matthew 1:17')">📖 Matthew 1:17</button>
+    </div>
+
+    <div class="case-block">
+      <h4>Case 2: The Two Feeding Miracles (Matthew 14 & 15, ref. Matthew 16)</h4>
+      <p>Jesus feeds <strong>5,000</strong> with 5 loaves, and <strong>4,000</strong> with 7 loaves. The leftover baskets: <strong>12</strong> (Jewish) and <strong>7</strong> (Gentile). In Matthew 16:9-10, Jesus rebukes the disciples for not understanding — the numbers themselves are the message:</p>
+      <ul style="padding-left:20px;color:var(--text-muted);font-size:0.88rem;line-height:2">
+        <li>5,000 fed → 12 baskets = Israel (12 tribes)</li>
+        <li>4,000 fed → 7 baskets = Gentile nations (7 = completeness)</li>
+        <li>Together = the universal Messianic table, Jew and Gentile</li>
+      </ul>
+      <button class="cite-btn" style="margin-top:8px" onclick="openScripture('Matthew 16:9-10')">📖 Matthew 16:9-10</button>
+    </div>
+
+    <div class="case-block">
+      <h4>Case 3: Daniel's 70 Weeks (Daniel 9:24–27)</h4>
+      <p>The Hebrew word translated "weeks" is <em>שָׁבֻעִים</em> (shabuim), meaning "sevens." The prophecy is: <strong>70 × 7 = 490 years</strong>. The number 7 is embedded in the very unit of time used — this is not incidental. The structure is:</p>
+      <table class="math-table">
+        <tr><th>Period</th><th>Sevens</th><th>Years</th><th>Event</th></tr>
+        <tr><td>First</td><td class="num">7</td><td class="num">49</td><td style="color:var(--text-muted)">Jerusalem rebuilt (7 Sabbatical cycles)</td></tr>
+        <tr><td>Second</td><td class="num">62</td><td class="num">434</td><td style="color:var(--text-muted)">Until Messiah the Prince</td></tr>
+        <tr><td>Third</td><td class="num">1</td><td class="num">7</td><td style="color:var(--text-muted)">Final week — covenant confirmed and broken</td></tr>
+        <tr><td><strong>Total</strong></td><td class="num" style="color:var(--gold)">70</td><td class="num" style="color:var(--gold)">490</td><td style="color:var(--text-muted)">= 70 Jubilees (10 × 49)</td></tr>
+      </table>
+      <p style="margin-top:8px">490 = 70 × 7 = 10 × 49 (Jubilee). This is a Jubilee-of-Jubilees: the ultimate year of release and redemption encoded in prophetic time.</p>
+      <button class="cite-btn" style="margin-top:8px" onclick="openScripture('Daniel 9:24')">📖 Daniel 9:24</button>
+    </div>
+
+    <div class="case-block">
+      <h4>Case 4: 666 — The Number of the Beast</h4>
+      <p>Revelation 13:18 explicitly invites "calculation" — the word used (ψηφίσατω, psephisato) means to calculate by counting stones or pebbles, the ancient method of Gematria. The most historically attested identification:</p>
+      <table class="math-table">
+        <tr><th>Hebrew Letter</th><th>Letter</th><th>Value</th></tr>
+        <tr><td>Nun (נ)</td><td class="heb">נ</td><td class="num">50</td></tr>
+        <tr><td>Resh (ר)</td><td class="heb">ר</td><td class="num">200</td></tr>
+        <tr><td>Vav (ו)</td><td class="heb">ו</td><td class="num">6</td></tr>
+        <tr><td>Nun (נ)</td><td class="heb">נ</td><td class="num">50</td></tr>
+        <tr><td>Qof (ק)</td><td class="heb">ק</td><td class="num">100</td></tr>
+        <tr><td>Samech (ס)</td><td class="heb">ס</td><td class="num">60</td></tr>
+        <tr><td>Resh (ר)</td><td class="heb">ר</td><td class="num">200</td></tr>
+        <tr><td colspan="2"><strong>NRWN QSR (Nero Caesar)</strong></td><td class="num" style="color:var(--gold)">666</td></tr>
+      </table>
+      <p style="margin-top:8px">The variant reading of 616 (found in some manuscripts) matches "Nero Caesar" in the Latin spelling (נרו קסר, without the final Nun). Both readings point to the same person — demonstrating that Gematria was the intended interpretive key.</p>
+      <button class="cite-btn" style="margin-top:8px" onclick="openScripture('Revelation 13:18')">📖 Revelation 13:18</button>
+    </div>
+
+    <div class="case-block">
+      <h4>Case 5: Revelation's 144,000</h4>
+      <p>12 tribes × 12,000 = 144,000. The structure is: <strong>12 (covenant government) × 12 (completeness squared) × 1,000 (vast multitude)</strong>. This is not a literal census — it is a numerological declaration of God's preserved covenant community. Compare to Revelation 7:9's "great multitude no one could count" — the same group, seen first through Gematria (sealed and numbered), then through glory (innumerable).</p>
+      <button class="cite-btn" style="margin-top:8px" onclick="openScripture('Revelation 7:4')">📖 Revelation 7:4</button>
+      <button class="cite-btn" style="margin-top:8px" onclick="openScripture('Revelation 14:1')">📖 Revelation 14:1</button>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════════════════════
+//  QUIZ ENGINE
+// ════════════════════════════════════════════════════════════
+
+let currentQuizModule = 1;
+let quizAnswers = {};
+let quizSubmitted = false;
+
+function renderQuiz(moduleId) {
+  const container = document.getElementById('quiz-container');
+  const qs = QUIZZES[moduleId];
+  container.innerHTML = '';
+  quizAnswers = {};
+  quizSubmitted = false;
+  const btn = document.getElementById('quiz-submit-btn');
+  btn.disabled = false;
+  btn.textContent = 'Submit Quiz';
+
+  qs.forEach((q, qi) => {
+    const qEl = document.createElement('div');
+    qEl.className = 'quiz-q';
+    qEl.innerHTML = `<div class="quiz-q-num">Question ${qi+1} of ${qs.length}</div><div class="quiz-q-text">${q.q}</div>`;
+    const optContainer = document.createElement('div');
+    optContainer.className = 'quiz-options';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      label.className = 'quiz-opt';
+      label.innerHTML = `<input type="radio" name="q${qi}" value="${oi}"> ${opt}`;
+      label.querySelector('input').addEventListener('change', e => {
+        document.querySelectorAll(`[name="q${qi}"]`).forEach(r => r.closest('.quiz-opt').classList.remove('selected'));
+        label.classList.add('selected');
+        quizAnswers[qi] = oi;
+      });
+      optContainer.appendChild(label);
+    });
+    qEl.appendChild(optContainer);
+    container.appendChild(qEl);
+  });
+}
+
+window.submitQuiz = function() {
+  if (quizSubmitted) return;
+  const qs = QUIZZES[currentQuizModule];
+  const answered = Object.keys(quizAnswers).length;
+  if (answered < qs.length) {
+    alert(`Please answer all ${qs.length} questions before submitting.`);
+    return;
+  }
+  quizSubmitted = true;
+  document.getElementById('quiz-submit-btn').disabled = true;
+
+  let correct = 0;
+  qs.forEach((q, qi) => { if (quizAnswers[qi] === q.ans) correct++; });
+  const score = Math.round((correct / qs.length) * 100);
+  const passed = score >= 80;
+
+  // Save score
+  if (!state.quizScores[currentQuizModule] || score > state.quizScores[currentQuizModule]) {
+    state.quizScores[currentQuizModule] = score;
+  }
+  if (passed && !state.completedModules.includes(currentQuizModule)) {
+    state.completedModules.push(currentQuizModule);
+    if (currentQuizModule < MODULES.length) {
+      state.currentModule = Math.max(state.currentModule, currentQuizModule + 1);
+    }
+  }
+  saveState();
+
+  // Render results
+  const resultsEl = document.getElementById('quiz-results');
+  resultsEl.style.display = 'block';
+  let breakdownHtml = '';
+  qs.forEach((q, qi) => {
+    const userAns = quizAnswers[qi];
+    const isCorrect = userAns === q.ans;
+    breakdownHtml += `<div class="qb-item ${isCorrect?'qb-correct':'qb-wrong'}">
+      <div class="qb-q">${qi+1}. ${q.q}</div>
+      ${!isCorrect ? `<div class="qb-your">✗ Your answer: ${q.opts[userAns]}</div>` : `<div style="color:var(--green);font-size:0.8rem">✓ Correct!</div>`}
+      ${!isCorrect ? `<div class="qb-correct-ans">✓ Correct: ${q.opts[q.ans]}</div>` : ''}
+      <div class="qb-explain">${q.explain}</div>
+    </div>`;
+  });
+
+  const nextModuleTitle = currentQuizModule < MODULES.length ? MODULES[currentQuizModule].title : null;
+  resultsEl.innerHTML = `
+    <div class="section-card">
+      <div class="quiz-result-header">
+        <div class="quiz-score-big ${passed?'score-pass':'score-fail'}">${score}%</div>
+        <div class="quiz-result-label">${correct} of ${qs.length} correct — ${passed?'Passed ✓':'Not yet — try again'}</div>
+      </div>
+      <div class="quiz-breakdown">${breakdownHtml}</div>
+      ${passed && nextModuleTitle ? `<div class="unlock-banner"><h3>🔓 Module ${currentQuizModule+1} Unlocked!</h3><p>${nextModuleTitle}</p></div>` : ''}
+      ${passed && !nextModuleTitle ? `<div class="unlock-banner"><h3>🎉 Course Complete!</h3><p>You've mastered all five modules of Hebrew Gematria & Biblical Numerology.</p></div>` : ''}
+      ${!passed ? `<div style="text-align:center;margin-top:16px"><button class="btn-secondary" onclick="retryQuiz()">↺ Retry Quiz</button></div>` : ''}
+    </div>
+  `;
+  resultsEl.scrollIntoView({ behavior:'smooth', block:'start' });
+};
+
+window.retryQuiz = function() {
+  quizSubmitted = false;
+  quizAnswers = {};
+  document.getElementById('quiz-results').style.display = 'none';
+  const btn = document.getElementById('quiz-submit-btn');
+  btn.disabled = false;
+  renderQuiz(currentQuizModule);
+};
+
+// ════════════════════════════════════════════════════════════
+//  SCRIPTURE MODAL
+// ════════════════════════════════════════════════════════════
+
+const TRANSLATIONS = ['NASB','LSB','ESV','NKJV'];
+let activeTrans = 'NASB';
+let activeRef = '';
+
+window.openScripture = function(ref) {
+  activeRef = ref;
+  const data = SCRIPTURE_DB[ref];
+  if (!data) return;
+  document.getElementById('modal-ref-label').textContent = ref;
+  const tabs = document.getElementById('modal-trans-tabs');
+  tabs.innerHTML = TRANSLATIONS.map(t =>
+    `<button class="trans-tab${t===activeTrans?' active':''}" onclick="switchTrans('${t}')">${t}</button>`
+  ).join('');
+  document.getElementById('modal-verse-text').textContent = data[activeTrans] || data['NASB'];
+  document.getElementById('modal-context-text').textContent = data.context || '';
+  openModal('scripture-modal');
+};
+
+window.switchTrans = function(t) {
+  activeTrans = t;
+  document.querySelectorAll('.trans-tab').forEach(b => b.classList.toggle('active', b.textContent===t));
+  const data = SCRIPTURE_DB[activeRef];
+  if (data) document.getElementById('modal-verse-text').textContent = data[t] || data['NASB'];
+};
+
+// ════════════════════════════════════════════════════════════
+//  MODAL HELPERS
+// ════════════════════════════════════════════════════════════
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+window.closeModal = function(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+};
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ════════════════════════════════════════════════════════════
+//  SETTINGS
+// ════════════════════════════════════════════════════════════
+
+window.openSettings = function() {
+  document.getElementById('confirm-msg').classList.remove('show');
+  openModal('settings-modal');
+};
+window.confirmReset = function() {
+  document.getElementById('confirm-msg').classList.add('show');
+};
+window.doReset = function() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = { currentModule:1, completedModules:[], quizScores:{}, practiceHistory:[] };
+  closeModal('settings-modal');
+  goBack();
+  renderModuleGrid();
+  updateProgressUI();
+};
+
+// ════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════
+
+loadState();
+updateProgressUI();
+renderModuleGrid();
+</script>
+</body>
+</html>
